@@ -12,17 +12,31 @@ I've run this kind of daily review in production. This is a clean, from-scratch 
 
 — Angela Lara, CAMS
 
+## How it fits together
+
+```mermaid
+flowchart LR
+    A[Daily kiosk transactions<br/>CSV] --> B[CTR / GTO / structuring<br/>rules]
+    B --> C[Daily report<br/>.md + .csv]
+    Z[(Covered GTO ZIPs<br/>data/gto_zips.csv)] --> B
+    F[Federal Register API] --> W[Weekly GTO watcher]
+    W --> I[GitHub review issue]
+    I -. person approves the new list .-> Z
+```
+
+The daily rules only ever read the approved ZIP list. The watcher can propose changes, but a person has to sign off before anything the rules use changes.
+
 ## What it checks
 
 | Check | Rule | Filing |
 |---|---|---|
 | **CTR, single** | One cash in or cash out over $10,000 | CTR within 15 days |
 | **CTR, aggregated** | Same customer, same business day, total over $10,000. Cash in and cash out are totaled **separately**, across all kiosks. | CTR within 15 days |
-| **GTO** | Kiosk in a covered ZIP, cash of **$1,000 to $10,000** (both ends included) | CTR within 30 days, with `MSB0926GTO` in Field 45 |
+| **GTO** | Kiosk in a covered ZIP, cash of **$1,000 to $10,000** (both ends included) | CTR within 30 days, with `MSB0926GTO` in Field 45 ([order](https://public-inspection.federalregister.gov/2026-18194.pdf)) |
 | **Structuring lead, CTR** | 2+ transactions of $8,000 to $9,999.99 by one customer within 3 days | Analyst review for SAR |
 | **Structuring lead, GTO** | 2+ transactions of $800 to $999.99 in covered ZIPs within 3 days | Analyst review for SAR |
 
-A few edge cases are handled deliberately, and each has a test:
+A few edge cases are handled deliberately, and each has a test in [`tests/test_rules.py`](tests/test_rules.py):
 
 - **Exactly $10,000 is not a standard CTR.** The rule is *more than* $10,000. In a GTO ZIP, though, exactly $10,000 *is* covered.
 - **$6,000 in and $5,500 out the same day is not a CTR.** Cash in and cash out aren't netted or combined.
@@ -71,6 +85,8 @@ python -m ctr_monitor.report --date 2026-10-15    # daily report -> reports/
 python -m ctr_monitor.gto_watch                   # check for new GTOs
 python -m unittest discover -s tests              # 15 tests
 ```
+
+The tests in [`tests/`](tests/) are the quickest way to see the rules. They cover the boundaries a BSA reviewer would check first: exactly $10,000, $999.99 versus $1,000 in a GTO ZIP, cash in and cash out never netted, a GTO ZIP list that expires on its own, and a structuring pattern that needs activity today to flag.
 
 To run it on your own export, pass `--input path/to/transactions.csv` with these columns: `txn_id, timestamp, customer_id, customer_name, kiosk_id, kiosk_zip, kiosk_state, direction, amount_usd`.
 
