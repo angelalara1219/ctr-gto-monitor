@@ -104,6 +104,15 @@ class WatcherTests(unittest.TestCase):
                 "covered ZIP Codes: El Paso County: 79901, 79902; Bernalillo: 87102. FR Doc 2026-18194")
         self.assertEqual(gto_watch.extract_zips(text), ["79901", "79902", "87102"])
 
+    def test_extract_zips_covers_all_four_border_states(self):
+        text = ("covered ZIP Codes: San Diego: 91910, 92173; Imperial: 92231; Yuma: 85364; "
+                "Santa Cruz: 85621; Bernalillo: 87102; El Paso: 79901, 88510. See 91 FR 41234, 70112.")
+        self.assertEqual(gto_watch.extract_zips(text),
+                         ["91910", "92173", "92231", "85364", "85621", "87102", "79901", "88510"])
+
+    def test_current_zips_all_fall_in_border_ranges(self):
+        self.assertTrue(all(gto_watch.BORDER_ZIP.match(z) for z in gto_watch.current_zips()))
+
     def test_current_zip_file_is_clean(self):
         zips = gto_watch.current_zips()
         self.assertEqual(len(zips), 304)

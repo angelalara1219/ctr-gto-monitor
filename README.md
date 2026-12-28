@@ -83,7 +83,7 @@ pip install -r requirements.txt
 python -m ctr_monitor.generate                    # rebuild the synthetic week
 python -m ctr_monitor.report --date 2026-10-15    # daily report -> reports/
 python -m ctr_monitor.gto_watch                   # check for new GTOs
-python -m unittest discover -s tests              # 15 tests
+python -m unittest discover -s tests              # 17 tests
 ```
 
 The tests in [`tests/`](tests/) are the quickest way to see the rules. They cover the boundaries a BSA reviewer would check first: exactly $10,000, $999.99 versus $1,000 in a GTO ZIP, cash in and cash out never netted, a GTO ZIP list that expires on its own, and a structuring pattern that needs activity today to flag.

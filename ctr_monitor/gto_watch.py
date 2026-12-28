@@ -38,6 +38,9 @@ HEADERS = {"User-Agent": "ctr-gto-monitor/1.0 (public-data research script)"}
 
 ORDER_COLUMNS = ["document_number", "publication_date", "title", "url", "status", "notes"]
 ZIP_RE = re.compile(r"(?<!\d)(\d{5})(?!\d)")
+# ZIP ranges for the four Southwest Border states: Texas (75-79, plus 885 in
+# El Paso), Arizona (85-86), New Mexico (87-88), and California (90-96).
+BORDER_ZIP = re.compile(r"7[5-9]|8[5-8]|9[0-6]")
 
 
 def known_orders() -> dict[str, dict]:
@@ -64,8 +67,8 @@ def extract_zips(text: str) -> list[str]:
     found = []
     for z in ZIP_RE.findall(text[start:]):
         # Federal Register boilerplate includes other 5-digit numbers (FR
-        # page numbers, CFR parts). ZIPs in this order's region start 7-8.
-        if z[0] in "78" and z not in found:
+        # page numbers, CFR parts), so only keep border-state ZIP ranges.
+        if BORDER_ZIP.match(z) and z not in found:
             found.append(z)
     return found
 
